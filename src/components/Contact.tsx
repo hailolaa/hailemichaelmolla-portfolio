@@ -5,7 +5,7 @@ import { STAR_POINTS } from '@/components/comic/star';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
-import { Bubble, Caption, Chapter, Panel } from '@/components/comic/Comic';
+import { Caption, Chapter, Panel } from '@/components/comic/Comic';
 import { site } from '@/data/site';
 
 const emptyForm = { name: '', email: '', message: '' };
@@ -85,7 +85,7 @@ const Contact = () => {
           chapter="Final chapter"
           label="Say hello"
           lines={['Have something', <span key="i">interesting <em>in mind?</em></span>]}
-          size="text-[clamp(2.75rem,8.5vw,7rem)]"
+          size="text-[clamp(2.5rem,min(6.5vw,12svh),5rem)]"
           className="mb-14 sm:mb-20"
         />
 
@@ -113,10 +113,6 @@ const Contact = () => {
                 Say<br />hello!
               </span>
             </motion.button>
-            <p className="text-center font-comic text-3xl uppercase leading-none tracking-wide sm:text-4xl">Press the star</p>
-            <Bubble right className="!bg-background !text-paper text-sm">
-              I answer every one.
-            </Bubble>
           </Panel>
 
           {/* Direct lines */}
@@ -177,7 +173,6 @@ const Contact = () => {
           </Panel>
         </div>
 
-        <p className="mt-10 text-right font-comic text-3xl uppercase tracking-wide text-primary sm:text-4xl">To be continued…</p>
       </div>
 
       <AnimatePresence>

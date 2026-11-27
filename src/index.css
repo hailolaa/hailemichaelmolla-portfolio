@@ -67,8 +67,8 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12; }
-  .section { @apply relative py-20 sm:py-28 lg:py-32; }
+  .wrap { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8 lg:px-12; }
+  .section { @apply relative py-16 sm:py-20 lg:py-24; }
 
   /* ---------- Type ---------- */
   .label { @apply font-mono text-[11px] uppercase tracking-[0.16em] text-mute; }
@@ -249,3 +249,6 @@
   }
   .animate-marquee, .animate-marquee-rev, .wobble, .bob, .nudge, .spin-slow { animation: none; }
 }
+
+.animate-unfold { animation: unfold 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-16px) rotate(-0.6deg); } }

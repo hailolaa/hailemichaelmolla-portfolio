@@ -10,6 +10,7 @@ import BeyondCode from '@/components/BeyondCode';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import Strip from '@/components/comic/Strip';
+import Reel from '@/components/Reel';
 import PageCounter from '@/components/comic/PageCounter';
 
 const Index = () => {
@@ -30,9 +31,10 @@ const Index = () => {
       <main id="main">
         <Hero />
         <Strip words={['Flutter', 'React', 'Node.js', 'Open for work', 'TypeScript', 'Dart']} />
+        <Reel />
         <Projects />
         <About />
-        <Strip words={['Build things that matter', 'Keep learning', 'Ship it']} tone="bone" reverse tilt={1.1} />
+        <Strip words={['Build', 'Learn', 'Ship']} tone="bone" reverse tilt={1.1} />
         <Capabilities />
         <Journey />
         <BeyondCode />

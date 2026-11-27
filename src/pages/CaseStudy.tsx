@@ -1,11 +1,32 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Plus } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { ProjectVisual } from '@/components/Projects';
 import { Caption, Chapter, Panel } from '@/components/comic/Comic';
+import { ComicImage } from '@/components/comic/Media';
 import { getProject, projects } from '@/data/projects';
+
+/** Collapsible panel, so the page leads with pictures and detail is one tap away. */
+const Fold = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <Panel lift={false}>
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-comic text-3xl uppercase tracking-wide transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
+        {title}
+        <Plus className="h-8 w-8 shrink-0 text-primary transition-transform duration-300 group-open:rotate-[135deg]" />
+      </summary>
+      <div className="animate-unfold px-5 pb-6">{children}</div>
+    </details>
+  </Panel>
+);
+
+const Block = ({ title, body }: { title: string; body: string }) => (
+  <div className="border-[3px] border-paper bg-background p-4">
+    <h3 className="mb-2 font-comic text-xl uppercase tracking-wide text-primary">{title}</h3>
+    <p className="text-sm leading-relaxed text-paper/85">{body}</p>
+  </div>
+);
 
 const CaseStudy = () => {
   const { slug = '' } = useParams();
@@ -35,7 +56,7 @@ const CaseStudy = () => {
     <>
       <Navbar />
       <main id="main">
-        <header className="wrap pb-10 pt-28 sm:pb-14 sm:pt-36">
+        <header className="wrap pb-8 pt-24 sm:pb-10 sm:pt-28">
           <Link to="/#work" className="u-link mb-8 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.12em] text-mute hover:text-paper">
             <ArrowLeft size={14} /> All work
           </Link>
@@ -43,10 +64,10 @@ const CaseStudy = () => {
             chapter={`Story ${project.index}`}
             label={`${project.category} · ${project.year}`}
             lines={[project.name]}
-            size="text-[clamp(3rem,10vw,9rem)]"
+            size="text-[clamp(2.75rem,min(8vw,14svh),6rem)]"
           />
           <Panel tone="yellow" delay={0.2} className="mt-10 max-w-3xl p-5 sm:p-7" rotate={-0.5}>
-            <p className="text-lg font-medium leading-snug sm:text-xl">{c.intro}</p>
+            <p className="font-comic text-2xl uppercase leading-tight tracking-wide sm:text-3xl">{project.tagline}</p>
           </Panel>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-4">
             {project.live && (
@@ -62,91 +83,76 @@ const CaseStudy = () => {
           </div>
         </header>
 
-        <div className="wrap grid gap-3 pb-20 lg:grid-cols-12">
-          <Panel className="aspect-[4/3] overflow-hidden sm:aspect-[21/10] lg:col-span-12">
+        <div className="wrap pb-20">
+          <Panel lift={false} className="aspect-[4/3] max-h-[78svh] w-full overflow-hidden sm:aspect-[16/9]">
             <ProjectVisual project={project} className="absolute inset-0" />
           </Panel>
 
-          <Panel tone="bone" className="p-6 sm:p-8 lg:col-span-7" rotate={-0.3}>
-            <Caption className="mb-4">The problem</Caption>
-            <p className="mt-3 text-lg font-medium leading-relaxed">{c.problem}</p>
-          </Panel>
-
-          <Panel delay={0.08} className="p-6 sm:p-8 lg:col-span-5">
-            <Caption className="mb-4" rotate={1}>Product overview</Caption>
-            <ul className="mt-3 space-y-3">
-              {c.overview.map((o) => (
-                <li key={o} className="flex gap-3 text-sm leading-relaxed text-paper/90">
-                  <span className="mt-2 h-2 w-2 shrink-0 bg-primary" />
-                  {o}
-                </li>
+          {project.gallery.length > 0 && (
+            <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+              {project.gallery.map((shot, n) => (
+                <Panel as="li" key={shot.src} delay={(n % 3) * 0.08} rotate={n % 2 ? 1.4 : -1.4} className="overflow-hidden">
+                  <ComicImage {...shot} delay={(n % 3) * 0.08} className="aspect-[4/3]" />
+                </Panel>
               ))}
             </ul>
-          </Panel>
+          )}
 
-          <Panel tone="yellow" className="p-6 sm:p-8 lg:col-span-5">
-            <Caption className="mb-4" rotate={-1}>My role</Caption>
-            <p className="mt-3 text-sm font-medium opacity-80">{project.contribution}</p>
-            <ul className="mt-4 space-y-2.5">
-              {c.role.map((r) => (
-                <li key={r} className="border-b-2 border-background/30 pb-2.5 text-[15px] font-medium">{r}</li>
-              ))}
-            </ul>
-          </Panel>
+          <div className="mt-10 grid gap-4 lg:grid-cols-12">
+            <Panel tone="bone" className="p-6 lg:col-span-7" rotate={-0.5}>
+              <Caption className="mb-3">The problem</Caption>
+              <p className="mt-3 text-base font-medium leading-relaxed">{c.problem}</p>
+            </Panel>
 
-          <Panel halftone className="p-6 sm:p-8 lg:col-span-7">
-            <Caption className="mb-4" rotate={1}>Technical architecture</Caption>
-            <div className="relative z-10 mt-4 grid gap-3 sm:grid-cols-2">
-              {c.architecture.map((a) => (
-                <div key={a.title} className="border-[3px] border-paper bg-background p-4">
-                  <h3 className="mb-2 font-comic text-2xl uppercase tracking-wide text-primary">{a.title}</h3>
-                  <p className="text-sm leading-relaxed text-paper/85">{a.body}</p>
+            <Panel tone="yellow" delay={0.08} className="p-6 lg:col-span-5" rotate={0.6}>
+              <Caption className="mb-3" rotate={1}>My part</Caption>
+              <p className="mt-3 text-base font-medium leading-relaxed">{project.contribution}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {project.tech.map((t) => (
+                  <li key={t} className="border-[3px] border-background bg-background px-2.5 py-1 font-mono text-xs text-paper">{t}</li>
+                ))}
+              </ul>
+            </Panel>
+
+            <div className="space-y-4 lg:col-span-12">
+              <Fold title="What it does">
+                <ul className="grid gap-3 md:grid-cols-2">
+                  {c.overview.map((o) => (
+                    <li key={o} className="flex gap-3 text-sm leading-relaxed text-paper/90">
+                      <span className="mt-2 h-2 w-2 shrink-0 bg-primary" />
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-5 space-y-2 text-sm text-mute">
+                  {c.role.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </Fold>
+              <Fold title="Architecture">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {c.architecture.map((item) => (
+                    <Block key={item.title} title={item.title} body={item.body} />
+                  ))}
                 </div>
-              ))}
-            </div>
-          </Panel>
-
-          <Panel className="p-6 sm:p-8 lg:col-span-12">
-            <Caption className="mb-6">Implementation decisions</Caption>
-            <ol className="mt-4 grid gap-6 md:grid-cols-3">
-              {c.decisions.map((d, n) => (
-                <li key={d.title} className="relative pl-14">
-                  <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center border-[3px] border-background bg-primary font-comic text-2xl text-background">
-                    {n + 1}
-                  </span>
-                  <h3 className="font-comic text-2xl uppercase tracking-wide">{d.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-mute">{d.body}</p>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-
-          <Panel tone="yellow" className="p-6 sm:p-8 lg:col-span-4">
-            <Caption className="mb-4" rotate={1}>Built with</Caption>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {project.tech.map((t) => (
-                <li key={t} className="border-[3px] border-background bg-background px-2.5 py-1 font-mono text-xs text-paper">{t}</li>
-              ))}
-            </ul>
-          </Panel>
-
-          <Panel className="p-6 sm:p-8 lg:col-span-8">
-            <Caption className="mb-5">Challenges &amp; solutions</Caption>
-            <div className="mt-3 space-y-5">
-              {c.challenges.map((ch) => (
-                <div key={ch.challenge} className="grid gap-3 sm:grid-cols-2 sm:gap-8">
-                  <p className="font-medium text-paper">
-                    <span className="mr-2 font-comic text-xl text-primary">PROBLEM:</span>
-                    {ch.challenge}
-                  </p>
-                  <p className="text-sm leading-relaxed text-mute">
-                    <span className="mr-2 font-comic text-xl text-primary">FIX:</span>
-                    {ch.solution}
-                  </p>
+              </Fold>
+              <Fold title="Key decisions">
+                <div className="grid gap-3 md:grid-cols-3">
+                  {c.decisions.map((d) => (
+                    <Block key={d.title} title={d.title} body={d.body} />
+                  ))}
                 </div>
-              ))}
+              </Fold>
+              <Fold title="Challenges">
+                <div className="grid gap-3 md:grid-cols-2">
+                  {c.challenges.map((ch) => (
+                    <Block key={ch.challenge} title={ch.challenge} body={ch.solution} />
+                  ))}
+                </div>
+              </Fold>
             </div>
-          </Panel>
+          </div>
         </div>
 
         <Link to={`/work/${next.slug}`} className="group block border-y-[3px] border-paper bg-primary py-14 text-background sm:py-20">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowDownRight } from 'lucide-react';
-import { Bubble, Burst } from '@/components/comic/Comic';
+import { Burst } from '@/components/comic/Comic';
+import { Slideshow } from '@/components/comic/Media';
 import { site } from '@/data/site';
 
 const useAddisTime = () => {
@@ -18,6 +19,13 @@ const useAddisTime = () => {
 
 const spring = { type: 'spring', stiffness: 260, damping: 17 } as const;
 
+const heroShots = [
+  { src: '/projects/qirb-garage.webp', alt: '' },
+  { src: '/projects/matinsun-farm.webp', alt: '' },
+  { src: '/projects/qirb-classics.webp', alt: '' },
+  { src: '/projects/matinsun-coffee.webp', alt: '' },
+];
+
 // Each headline line sits on its own tilted bar, like cover tag lines
 const bars = [
   { text: 'I build digital', tone: 'bg-paper text-background', shift: 'ml-0' },
@@ -25,7 +33,7 @@ const bars = [
   { text: 'that matter.', tone: 'bg-primary text-background', shift: 'ml-[1vw] lg:ml-6' },
 ];
 
-/** Cover page: masthead, tilted headline bars, and a halftone sun with speed lines and sound-effect stickers. */
+/** Cover page: masthead, tilted headline bars, and a picture sun with speed lines and sound-effect stickers. */
 const Hero = () => {
   const reduce = useReducedMotion();
   const time = useAddisTime();
@@ -68,18 +76,16 @@ const Hero = () => {
             <div className="speedlines spin-slow h-full w-full" />
           </div>
 
-          {/* Halftone sun */}
-          <motion.div className="absolute right-[3%] top-[10%] sm:right-[5%]" style={{ x: l1x, y: l1y }}>
+          {/* Picture sun: project shots cycling inside a halftone disc */}
+          <motion.div className="absolute right-[4%] top-[12%] sm:right-[6%]" style={{ x: l1x, y: l1y }}>
             <div className="bob">
               <motion.div
-                className="halftone grid overflow-hidden h-[min(78vw,420px)] w-[min(78vw,420px)] place-items-center rounded-full border-[4px] border-paper bg-primary lg:h-[min(40vw,520px)] lg:w-[min(40vw,520px)]"
-                initial={reduce ? false : { scale: 0.3, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
+                className="halftone relative h-[min(78vw,380px)] w-[min(78vw,380px)] overflow-hidden rounded-full border-[6px] border-primary shadow-[0_0_0_4px_hsl(var(--paper))] lg:h-[min(36vw,60svh,500px)] lg:w-[min(36vw,60svh,500px)]"
+                initial={reduce ? false : { scale: 0.2, rotate: -90, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ ...spring, delay: 0.4 }}
               >
-                <span className="font-comic text-[clamp(7rem,17vw,15rem)] leading-none text-background [-webkit-text-stroke:2px_hsl(var(--background))]">
-                  HI!
-                </span>
+                <Slideshow shots={heroShots} className="absolute inset-0" interval={2600} dots={false} />
               </motion.div>
             </div>
           </motion.div>
@@ -87,12 +93,12 @@ const Hero = () => {
           {/* Stickers at different depths */}
           <motion.div className="absolute right-[2%] top-[6%] hidden sm:block" style={{ x: l2x, y: l2y }}>
             <div className="bob" style={{ ['--r' as string]: '8deg' }}>
-              <Burst className="h-36 w-36 text-3xl lg:h-44 lg:w-44 lg:text-4xl" rotate={8}>NEW!</Burst>
+              <Burst className="h-28 w-28 text-2xl lg:h-[min(11vw,18svh)] lg:w-[min(11vw,18svh)] lg:text-3xl" rotate={8}>NEW!</Burst>
             </div>
           </motion.div>
-          <motion.div className="absolute bottom-[22%] right-[34%] hidden lg:block" style={{ x: l3x, y: l3y }}>
+          <motion.div className="absolute bottom-[18%] right-[32%] hidden lg:block" style={{ x: l3x, y: l3y }}>
             <div className="bob" style={{ ['--r' as string]: '-10deg', animationDelay: '-1.4s' }}>
-              <Burst className="h-32 w-32 text-3xl" rotate={-10} tone="bone">POW!</Burst>
+              <Burst className="h-32 w-32 text-3xl" rotate={-10} tone="bone">HI!</Burst>
             </div>
           </motion.div>
           <motion.div className="absolute right-[9%] top-[62%] hidden sm:block" style={{ x: l3x, y: l2y }}>
@@ -111,14 +117,14 @@ const Hero = () => {
           <span className="bg-primary px-2 py-0.5 text-background">Free</span>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-end px-4 pb-6 pt-10 sm:px-8 sm:pb-8 lg:px-12">
+        <div className="relative flex flex-1 flex-col justify-end px-4 pb-6 pt-10 sm:px-8 sm:pb-6 lg:px-12">
           {/* Headline bars */}
           <h1 className="relative z-10 flex flex-col items-start gap-2 sm:gap-3">
             {bars.map((b, i) => (
               <motion.span
                 key={b.text}
                 className={`inline-block origin-left cursor-default border-[3px] border-background px-3 py-1 font-comic uppercase leading-none tracking-wide shadow-[6px_6px_0_hsl(var(--background))] sm:px-5 ${b.tone} ${b.shift}`}
-                style={{ fontSize: 'clamp(2.4rem, 9.2vw, 8.5rem)', rotate: reduce ? 0 : -2 + i * 1.2, outline: '3px solid hsl(var(--paper))' }}
+                style={{ fontSize: 'clamp(2.4rem, min(7vw, 11.5svh), 6.25rem)', rotate: reduce ? 0 : -2 + i * 1.2, outline: '3px solid hsl(var(--paper))' }}
                 initial={reduce ? false : { opacity: 0, x: -140, scale: 1.25 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 whileHover={reduce ? undefined : { x: 14, rotate: -2 + i * 1.2 + 1.5, scale: 1.02 }}
@@ -129,22 +135,16 @@ const Hero = () => {
             ))}
           </h1>
 
-          <div className="relative z-10 mt-8 grid items-end gap-6 lg:grid-cols-12">
+          <div className="relative z-10 mt-[min(2rem,3svh)]">
             <motion.div
-              className="lg:col-span-7"
               initial={reduce ? false : { opacity: 0, y: 40, rotate: 3 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{ ...spring, delay: 0.85 }}
             >
-              <div className="panel panel-yellow max-w-xl -rotate-1 p-4 sm:p-5">
-                <p className="text-base font-medium leading-snug sm:text-lg">
-                  Turning ideas into thoughtful, functional software — from intuitive interfaces to scalable backend systems.
-                </p>
-                <p className="mt-2 text-sm leading-snug opacity-80">
-                  I&apos;m {site.name}, a software engineering student and full-stack and mobile developer.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:gap-5">
+              <p className="panel panel-yellow max-w-lg -rotate-1 px-4 py-3 text-sm font-medium leading-snug sm:text-base">
+                Turning ideas into thoughtful, functional software — from intuitive interfaces to scalable backend systems.
+              </p>
+              <div className="mt-[min(1.5rem,2.5svh)] flex flex-col gap-4 sm:flex-row sm:gap-5">
                 <button onClick={() => go('work')} className="btn-solid">
                   Explore my work <ArrowDownRight size={20} />
                 </button>
@@ -152,17 +152,6 @@ const Hero = () => {
                   Let&apos;s talk
                 </button>
               </div>
-            </motion.div>
-
-            <motion.div
-              className="hidden lg:col-span-5 lg:block lg:pb-6 lg:pl-16"
-              initial={reduce ? false : { opacity: 0, scale: 0.4 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ ...spring, delay: 1.15 }}
-            >
-              <Bubble right className="rotate-2 text-lg">
-                Got an idea? <b>Let&apos;s build it!</b>
-              </Bubble>
             </motion.div>
           </div>
         </div>

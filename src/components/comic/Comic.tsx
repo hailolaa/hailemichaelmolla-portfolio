@@ -73,7 +73,7 @@ export const Burst = ({ children, className = '', rotate = -8, tone = 'yellow' }
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={`wobble relative grid place-items-center ${className}`}
+      className={`wobble grid place-items-center ${className.includes('absolute') ? '' : 'relative'} ${className}`}
       style={{ ['--r' as string]: `${rotate}deg`, rotate }}
       initial={reduce ? false : { scale: 0, rotate: rotate - 30 }}
       whileInView={{ scale: 1, rotate }}
@@ -115,7 +115,7 @@ const ImpactLines = () => {
 type ChapterProps = { chapter: string; label: string; lines: ReactNode[]; className?: string; size?: string };
 
 /** Chapter opener: caption box + title lines that slam in, then skew with scroll speed. */
-export const Chapter = ({ chapter, label, lines, className = '', size = 'text-[clamp(3rem,9.5vw,8rem)]' }: ChapterProps) => {
+export const Chapter = ({ chapter, label, lines, className = '', size = 'text-[clamp(2.75rem,min(7vw,13svh),5.5rem)]' }: ChapterProps) => {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });

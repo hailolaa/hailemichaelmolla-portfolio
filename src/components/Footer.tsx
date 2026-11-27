@@ -16,7 +16,7 @@ const Footer = () => {
           <li><button onClick={() => go('home')} className="u-link hover:text-primary">Back to cover ↑</button></li>
         </ul>
       </div>
-      <p aria-hidden className="ink-title select-none pb-4 text-center text-[clamp(4rem,20vw,16rem)]">
+      <p aria-hidden className="ink-title select-none pb-4 text-center text-[clamp(3rem,min(12vw,22svh),9rem)]">
         The end<em>?</em>
       </p>
     </footer>

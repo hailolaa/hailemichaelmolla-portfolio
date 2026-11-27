@@ -5,6 +5,9 @@ export type Project = {
   category: string;
   year: string;
   summary: string;
+  tagline: string;
+  role: string;
+  gallery: { src: string; alt: string }[];
   tech: string[];
   contribution: string;
   image?: string;
@@ -29,6 +32,9 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'electric-today',
+    tagline: 'Your power usage, in your pocket.',
+    role: 'Flutter app + API',
+    gallery: [],
     index: '01',
     name: 'Electric Today',
     category: 'Mobile application',
@@ -103,6 +109,14 @@ export const projects: Project[] = [
   },
   {
     slug: 'qirb-garage',
+    tagline: 'Find a garage. Book it. Fix it.',
+    role: 'Mobile + web',
+    gallery: [
+      { src: '/projects/qirb-garage.webp', alt: 'A busy workshop full of classic cars' },
+      { src: '/projects/qirb-site.webp', alt: 'Qirb Garage web home page headed Locate your expert hub' },
+      { src: '/projects/qirb-classics.webp', alt: 'Rows of classic cars in a dim garage' },
+      { src: '/projects/qirb-workshop.webp', alt: 'A car raised on a lift in a modern workshop' },
+    ],
     index: '02',
     name: 'Qirb Garage',
     category: 'Mobile & web platform',
@@ -112,8 +126,8 @@ export const projects: Project[] = [
     tech: ['Flutter', 'Dart', 'BLoC', 'React', 'Node.js', 'Express'],
     contribution:
       'Worked across the Flutter app and the React and Express web platform of the Yanol Tech Solution project.',
-    image: '/projects/qirb-garage.jpg',
-    imageAlt: 'A busy classic car garage with a red coupe and a car on a lift',
+    image: '/projects/qirb-garage.webp',
+    imageAlt: 'A busy workshop full of classic cars',
     github: [
       { label: 'Mobile app', url: 'https://github.com/Yanol-TEch-Solution/qirb_garage' },
       { label: 'Web platform', url: 'https://github.com/Yanol-TEch-Solution/Qirb-Garage-Web' },
@@ -177,6 +191,16 @@ export const projects: Project[] = [
   },
   {
     slug: 'matinsun',
+    tagline: 'Ethiopian farm products, in thirteen languages.',
+    role: 'Frontend',
+    gallery: [
+      { src: '/projects/matinsun-farm.webp', alt: 'Terraced farmland in the highlands at sunset' },
+      { src: '/projects/matinsun-site.webp', alt: 'Matinsun home page headed Empowering Agriculture' },
+      { src: '/projects/matinsun-coffee.webp', alt: 'A coffee plant in flower' },
+      { src: '/projects/matinsun-plant.webp', alt: 'Aerial view of a food processing plant' },
+      { src: '/projects/matinsun-berbere.webp', alt: 'Berbere spice blend package label' },
+      { src: '/projects/matinsun-shiro.webp', alt: 'Shiro chickpea flour package label' },
+    ],
     index: '03',
     name: 'Matinsun',
     category: 'Agriculture website',
@@ -186,7 +210,7 @@ export const projects: Project[] = [
     tech: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion', 'i18next', 'Zustand'],
     contribution:
       'Frontend development and product presentation: page structure, responsive layouts, motion and localisation.',
-    image: '/projects/matinsun-1.jpg',
+    image: '/projects/matinsun-farm.webp',
     imageAlt: 'Terraced green farmland in the highlands at sunset',
     live: 'https://matinsun.vercel.app/',
     github: [{ label: 'Source', url: 'https://github.com/Yanol-TEch-Solution/matinsun' }],
@@ -240,6 +264,9 @@ export const projects: Project[] = [
   },
   {
     slug: 'campus-lost-and-found',
+    tagline: 'Lost it? Someone found it.',
+    role: 'Team project',
+    gallery: [],
     index: '04',
     name: 'Campus Lost and Found',
     category: 'Web application',
@@ -289,6 +316,9 @@ export const projects: Project[] = [
   },
   {
     slug: 'electrictoday-server',
+    tagline: 'The guarded engine behind the app.',
+    role: 'Backend',
+    gallery: [],
     index: '05',
     name: 'ElectricToday-Server',
     category: 'Backend service',

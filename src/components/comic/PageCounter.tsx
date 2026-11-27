@@ -21,7 +21,7 @@ const PageCounter = () => {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed bottom-4 left-4 z-40 hidden items-center gap-2 md:flex">
+    <div aria-hidden className={`pointer-events-none fixed bottom-4 left-4 z-40 hidden items-center gap-2 transition-opacity duration-300 md:flex ${page === 1 ? 'opacity-0' : 'opacity-100'}`}>
       <span className="caption !text-xs" style={{ transform: 'rotate(-3deg)' }}>
         Page
         <span className="relative ml-2 inline-block h-[1.1em] w-[1.4em] overflow-hidden align-bottom">
