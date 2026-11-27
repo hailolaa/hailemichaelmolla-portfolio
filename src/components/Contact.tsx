@@ -1,245 +1,210 @@
 import { useState } from 'react';
-import { Mail, MapPin, Send, Github, Linkedin, Code } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Copy, Github, Linkedin, Mail } from 'lucide-react';
+import { STAR_POINTS } from '@/components/comic/star';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
+import { Bubble, Caption, Chapter, Panel } from '@/components/comic/Comic';
+import { site } from '@/data/site';
+
+const emptyForm = { name: '', email: '', message: '' };
 
 const Contact = () => {
-  const emailAddress = 'hailolaa21@gmail.com';
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState(emptyForm);
+  const [sending, setSending] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const [boom, setBoom] = useState(0);
 
-  const openWebmailCompose = (subject?: string, body?: string) => {
-    const base = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddress)}`;
-    const gmailLink = `${base}${subject ? `&su=${subject}` : ''}${body ? `&body=${body}` : ''}`;
-    const win = window.open(gmailLink, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      toast({
-        title: "Pop-up blocked",
-        description: "Allow pop-ups or use the copy email button.",
-      });
+  const sayHello = () => {
+    setBoom((b) => b + 1);
+    setFlash(true);
+    setTimeout(() => {
+      document.getElementById('name')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('name')?.focus({ preventScroll: true });
+    }, 450);
+    setTimeout(() => setFlash(false), 1000);
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      toast({ title: 'Email copied', description: site.email });
+    } catch {
+      toast({ title: 'Copy failed', description: `You can write to ${site.email}` });
     }
+  };
+
+  const openMailApp = () => {
+    const subject = encodeURIComponent(`New message from ${formData.name || 'someone'}`);
+    const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
+    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+    toast({ title: 'Email draft opened', description: 'If nothing opened, copy my address and write to me directly.' });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
 
-    const subject = encodeURIComponent(`New message from ${formData.name || 'someone'}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
-    );
-    const mailtoLink = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
-
-    const fallbackMailto = () => {
-      // Try to open mailto in a new tab/window (if the browser allows it)
-      const win = window.open(mailtoLink, '_blank', 'noopener,noreferrer');
-
-      if (!win) {
-        // If blocked, try Gmail web compose as a secondary new-tab option
-        openWebmailCompose(subject, body);
-        // Also fall back to same-tab mailto navigation to honor OS defaults
-        window.location.href = mailtoLink;
-      }
-
-      toast({
-        title: "Email compose opened",
-        description: "If it didn't open, allow pop-ups or set a default mail app.",
-      });
-    };
-
-    const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT;
-    if (endpoint) {
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(formData),
-        });
-
-        if (!response.ok) throw new Error('Failed to send');
-
-        toast({
-          title: "Message sent!",
-          description: "Thanks for reaching out. I'll get back to you soon!",
-        });
-        setFormData({ name: '', email: '', message: '' });
-        return;
-      } catch (error) {
-        console.error('Contact form send failed, falling back to mailto:', error);
-        toast({
-          title: "Sending via email app",
-          description: "Direct send failed. We'll open your mail app instead.",
-        });
-        fallbackMailto();
-        setFormData({ name: '', email: '', message: '' });
-        return;
-      }
+    if (!endpoint) {
+      openMailApp();
+      setFormData(emptyForm);
+      return;
     }
 
-    fallbackMailto();
-    setFormData({ name: '', email: '', message: '' });
+    setSending(true);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error('Failed to send');
+      toast({ title: 'Message sent', description: "Thanks for reaching out. I'll reply soon." });
+      setFormData(emptyForm);
+    } catch {
+      toast({ title: 'Sending via your email app', description: 'Direct send failed, so a draft is opening instead.' });
+      openMailApp();
+      setFormData(emptyForm);
+    } finally {
+      setSending(false);
+    }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+  const field =
+    'rounded-none border-0 border-b-[3px] border-background bg-transparent px-0 py-3 text-base text-background placeholder:text-background/50 focus-visible:border-primary focus-visible:ring-0 focus-visible:ring-offset-0';
+  const lab = 'font-display text-xs font-semibold uppercase tracking-[0.14em] text-background/70';
 
   return (
-    <section id="contact" className="py-24 relative">
-      {/* Background Elements */}
-      <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" aria-hidden />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" aria-hidden />
-      <div className="absolute top-1/4 right-1/4 w-64 h-64 bg-accent/10 rounded-full blur-3xl pointer-events-none" aria-hidden />
+    <section id="contact" className="section">
+      <div className="wrap">
+        <Chapter
+          chapter="Final chapter"
+          label="Say hello"
+          lines={['Have something', <span key="i">interesting <em>in mind?</em></span>]}
+          size="text-[clamp(2.75rem,8.5vw,7rem)]"
+          className="mb-14 sm:mb-20"
+        />
 
-      <div className="container px-6 relative z-10">
-        <div className="max-w-6xl mx-auto">
-          {/* Section Header */}
-          <div className="text-center mb-16">
-            <p className="font-mono text-primary mb-4">// get in touch</p>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              Let's <span className="text-gradient">Connect</span>
-            </h2>
-            <div className="w-24 h-1 bg-gradient-primary mx-auto rounded-full" />
-          </div>
+        <div className="grid gap-3 lg:grid-cols-12">
+          {/* Say-hello button */}
+          <Panel tone="yellow" className="grid place-items-center gap-6 p-8 sm:p-10 lg:col-span-5 lg:row-span-2" rotate={-0.5}>
+            <motion.button
+              onClick={sayHello}
+              aria-label="Say hello: jump to the contact form"
+              className="group relative grid h-52 w-52 place-items-center sm:h-60 sm:w-60"
+              whileHover={{ scale: 1.1, rotate: 8 }}
+              whileTap={{ scale: 0.88, rotate: -6 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+            >
+              <motion.svg
+                viewBox="0 0 100 100"
+                aria-hidden
+                className="absolute inset-0 h-full w-full drop-shadow-[6px_6px_0_#090909]"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
+              >
+                <polygon points={STAR_POINTS} fill="#090909" stroke="#090909" strokeWidth="2" strokeLinejoin="round" />
+              </motion.svg>
+              <span className="relative font-comic text-4xl uppercase leading-[0.95] tracking-wide text-primary sm:text-5xl">
+                Say<br />hello!
+              </span>
+            </motion.button>
+            <p className="text-center font-comic text-3xl uppercase leading-none tracking-wide sm:text-4xl">Press the star</p>
+            <Bubble right className="!bg-background !text-paper text-sm">
+              I answer every one.
+            </Bubble>
+          </Panel>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Contact Info */}
-            <div className="space-y-8">
+          {/* Direct lines */}
+          <Panel delay={0.08} className="p-6 sm:p-8 lg:col-span-7">
+            <Caption className="mb-4">Direct line</Caption>
+            <a
+              href={`mailto:${site.email}`}
+              className="group mt-3 block break-all font-comic text-[clamp(1.6rem,3.6vw,3rem)] uppercase leading-tight tracking-wide text-primary"
+            >
+              {site.email}
+              <ArrowUpRight className="ml-2 inline h-[0.7em] w-[0.7em] transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </a>
+            <button onClick={copyEmail} className="u-link mt-4 inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.12em] text-mute hover:text-paper">
+              <Copy size={14} /> Copy email
+            </button>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+              {[
+                { icon: Linkedin, label: 'LinkedIn', href: site.linkedin },
+                { icon: Github, label: 'GitHub', href: site.github },
+                { icon: Mail, label: 'Email', href: `mailto:${site.email}` },
+              ].map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="flex items-center justify-between border-[3px] border-paper px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-[0.1em] transition-colors hover:bg-primary hover:text-background"
+                  >
+                    <span className="flex items-center gap-2">
+                      <s.icon size={16} /> {s.label}
+                    </span>
+                    <ArrowUpRight size={14} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="label mt-5">Based in {site.location}</p>
+          </Panel>
+
+          {/* The form, drawn as a speech bubble on a bone panel */}
+          <Panel tone="bone" delay={0.14} rotate={0.4} className="p-6 sm:p-8 lg:col-span-7">
+            <form onSubmit={handleSubmit} className="space-y-6" aria-label="Contact form">
               <div>
-                <h3 className="text-2xl font-bold mb-4">Let's build something amazing together</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  I'm always open to discussing new projects, creative ideas, 
-                  or opportunities to be part of your visions. Feel free to reach out!
-                </p>
+                <label htmlFor="name" className={lab}>Name</label>
+                <Input id="name" name="name" required autoComplete="name" value={formData.name} onChange={onChange} placeholder="Your name" className={field} />
               </div>
-
-              {/* Contact Details */}
-              <div className="space-y-4">
-                <div className="flex items-center gap-4 p-4 rounded-lg border border-border bg-card/50">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Mail className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Email</p>
-                    <p className="font-medium">hailolaa21@gmail.com</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 p-4 rounded-lg border border-border bg-card/50">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <MapPin className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Location</p>
-                    <p className="font-medium">Addis Ababa, Ethiopia</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Social Links */}
               <div>
-                <p className="text-sm text-muted-foreground mb-4">Find me on</p>
-                <div className="flex gap-4">
-                  <a 
-                    href="https://github.com/hailolaa" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/10 transition-all group"
-                  >
-                    <Github className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </a>
-                  <a 
-                    href="https://linkedin.com/in/hailemichael-molla-31672225a" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/10 transition-all group"
-                  >
-                    <Linkedin className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </a>
-                  <a 
-                    href="https://leetcode.com/u/hailolaa/" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="p-3 rounded-lg border border-border hover:border-primary hover:bg-primary/10 transition-all group"
-                  >
-                    <Code className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </a>
-                </div>
+                <label htmlFor="email" className={lab}>Email</label>
+                <Input id="email" name="email" type="email" required autoComplete="email" value={formData.email} onChange={onChange} placeholder="you@example.com" className={field} />
               </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="terminal-card">
-              <div className="terminal-header">
-                <div className="terminal-dot terminal-dot-red" />
-                <div className="terminal-dot terminal-dot-yellow" />
-                <div className="terminal-dot terminal-dot-green" />
-                <span className="ml-4 font-mono text-sm text-muted-foreground">contact.form</span>
+              <div>
+                <label htmlFor="message" className={lab}>Message</label>
+                <Textarea id="message" name="message" required rows={4} value={formData.message} onChange={onChange} placeholder="Tell me about the project or role" className={`${field} resize-none`} />
               </div>
-              <form onSubmit={handleSubmit} className="p-6 space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">
-                    <span className="text-primary">const</span> name = 
-                  </label>
-                  <Input 
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Your name"
-                    required
-                    className="bg-secondary border-border focus:border-primary"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">
-                    <span className="text-primary">const</span> email = 
-                  </label>
-                  <Input 
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="your@email.com"
-                    required
-                    className="bg-secondary border-border focus:border-primary"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">
-                    <span className="text-primary">const</span> message = 
-                  </label>
-                  <Textarea 
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Your message..."
-                    rows={5}
-                    required
-                    className="bg-secondary border-border focus:border-primary resize-none"
-                  />
-                </div>
-                <Button 
-                  type="submit"
-                  size="lg"
-                  className="w-full bg-gradient-primary hover:opacity-90 text-primary-foreground font-semibold glow"
-                >
-                  <Send className="w-4 h-4 mr-2" />
-                  Send Message
-                </Button>
-              </form>
-            </div>
-          </div>
+              <button type="submit" disabled={sending} className="btn-solid !border-background !shadow-[6px_6px_0_#090909] disabled:opacity-60">
+                {sending ? 'Sending…' : 'Send it!'} <ArrowUpRight size={20} />
+              </button>
+            </form>
+          </Panel>
         </div>
+
+        <p className="mt-10 text-right font-comic text-3xl uppercase tracking-wide text-primary sm:text-4xl">To be continued…</p>
       </div>
+
+      <AnimatePresence>
+        {flash && (
+          <motion.div
+            key={boom}
+            aria-hidden
+            className="pointer-events-none fixed inset-0 z-[110] grid place-items-center overflow-hidden bg-background/60"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <motion.svg
+              viewBox="0 0 100 100"
+              className="h-[min(90vw,90vh)] w-[min(90vw,90vh)] drop-shadow-[10px_10px_0_#000]"
+              initial={{ scale: 0, rotate: -50 }}
+              animate={{ scale: [0, 1.15, 1], rotate: 0 }}
+              exit={{ scale: 2.2, opacity: 0 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+            >
+              <polygon points={STAR_POINTS} fill="hsl(46 93% 52%)" stroke="#090909" strokeWidth="2" strokeLinejoin="round" />
+              <text x="50" y="57" textAnchor="middle" fontFamily="Bangers, Impact, sans-serif" fontSize="19" fill="#090909">KA-POW!</text>
+            </motion.svg>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

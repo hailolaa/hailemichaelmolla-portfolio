@@ -1,24 +1,21 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from 'react-router-dom';
+import Navbar from '@/components/Navbar';
+import { Burst } from '@/components/comic/Comic';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+  <>
+    <Navbar />
+    <main id="main" className="wrap flex min-h-[100svh] flex-col items-start justify-center pt-20">
+      <Burst className="mb-6 h-40 w-40 text-4xl" rotate={-8}>
+        404!
+      </Burst>
+      <h1 className="ink-title text-[clamp(3.5rem,13vw,11rem)]">
+        Page <em>missing</em>
+      </h1>
+      <p className="mt-6 max-w-md text-mute">That page doesn&apos;t exist. Back to the cover.</p>
+      <Link to="/" className="btn-solid mt-10">Back home</Link>
+    </main>
+  </>
+);
 
 export default NotFound;

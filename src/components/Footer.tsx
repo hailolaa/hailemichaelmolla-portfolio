@@ -1,28 +1,24 @@
-import { Heart } from 'lucide-react';
+import { site } from '@/data/site';
+import { useGoToSection } from '@/components/Navbar';
 
 const Footer = () => {
+  const go = useGoToSection();
   return (
-    <footer className="py-8 border-t border-border">
-      <div className="container px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Logo */}
-          <a href="#home" className="font-mono text-lg font-bold">
-            <span className="text-primary">&lt;</span>
-            <span className="text-foreground">Hailolla</span>
-            <span className="text-primary">/&gt;</span>
-          </a>
-
-          {/* Copyright */}
-          <p className="text-sm text-muted-foreground flex items-center gap-1">
-            Built with using React and Tailwind
-          </p>
-
-          {/* Year */}
-          <p className="text-sm text-muted-foreground font-mono">
-            © {new Date().getFullYear()} All rights reserved
-          </p>
-        </div>
+    <footer className="overflow-hidden border-t-[3px] border-paper">
+      <div className="wrap flex flex-col justify-between gap-6 py-8 font-display text-sm font-semibold uppercase tracking-[0.12em] sm:flex-row sm:items-center">
+        <span className="text-mute">
+          © {new Date().getFullYear()} {site.name}
+        </span>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <li><a href={site.github} target="_blank" rel="noopener noreferrer" className="u-link hover:text-primary">GitHub</a></li>
+          <li><a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="u-link hover:text-primary">LinkedIn</a></li>
+          <li><a href={`mailto:${site.email}`} className="u-link hover:text-primary">Email</a></li>
+          <li><button onClick={() => go('home')} className="u-link hover:text-primary">Back to cover ↑</button></li>
+        </ul>
       </div>
+      <p aria-hidden className="ink-title select-none pb-4 text-center text-[clamp(4rem,20vw,16rem)]">
+        The end<em>?</em>
+      </p>
     </footer>
   );
 };
